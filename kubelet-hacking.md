@@ -1,22 +1,4 @@
- podSync:
 
-
--- if not killing:
-
--create a pod container manager:
-ContainerManager: cm/container_manager.go
-  --> has a PodContainerManager as part of ContainerManager (interface):
-  --> implementors of PodContainerManager (ifc defined in cm/types.go): pod_container_manager_linux.go, podContaienrManagerImpl
-PodContainerManager: stores and manages pod level containers. Pod works interace wit hthe PodContainermanager to create and destroy containers for the pod. This, AFAICT, is what manages the pod cgroups
-
-podContaienrManagerImpl: It is the general implementation which allows pod level container management
-if qos Cgroup is enabled
-
-### if pod is not terminated:
-
-
-....... if the pod's cgroups don't exist, we should update the QOSCgroups**
-  kubelet.go:1613
 If creating a pod, call to create cgroups are created [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/kubelet.go#L1613):
 ```go
 1613     if err := kl.containerManager.UpdateQOSCgroups()
