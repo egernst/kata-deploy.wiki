@@ -177,6 +177,10 @@ func (m *podContainerManagerImpl) EnsureExists(pod *v1.Pod) error {
 
 Resource summation for the pod is handled by [`ResourceConfigForPod`](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/helpers_linux.go#L109)
 
+expand for code
+<details><summary>expand for code</summary>
+<p>
+
 ```go
 // ResourceConfigForPod takes the input pod and outputs the cgroup resource config.
 func ResourceConfigForPod(pod *v1.Pod, enforceCPULimits bool, cpuPeriod uint64) *ResourceConfig {
@@ -255,6 +259,8 @@ func ResourceConfigForPod(pod *v1.Pod, enforceCPULimits bool, cpuPeriod uint64) 
 }
 ```
 
+</p>
+</details>
 
 The application of the cgroup is handled by a [cgroup manager](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/cgroup_manager_linux.go#L448):
 ```go
