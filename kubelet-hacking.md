@@ -174,3 +174,54 @@ func (m *podContainerManagerImpl) EnsureExists(pod *v1.Pod) error {
 	return nil
 }
 ```
+
+The application of the cgroup is handled by a [cgroup manager](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/cgroup_manager_linux.go#L448):
+```go
+447 // Create creates the specified cgroup
+448 func (m *cgroupManagerImpl) Create(cgroupConfig *CgroupConfig) error {
+449         start := time.Now()
+450         defer func() {
+451                 metrics.CgroupManagerDuration.WithLabelValues("create").Observe(metrics.SinceInSeconds(start))
+452                 metrics.DeprecatedCgroupManagerLatency.WithLabelValues("create").Observe(metrics.SinceInMicroseconds(start))
+453         }()
+454
+455         resources := m.toResources(cgroupConfig.ResourceParameters)
+456
+457         libcontainerCgroupConfig := &libcontainerconfigs.Cgroup{
+458                 Resources: resources,
+459         }
+460         // libcontainer consumes a different field and expects a different syntax
+461         // depending on the cgroup driver in use, so we need this conditional here.
+462         if m.adapter.cgroupManagerType == libcontainerSystemd {
+463                 updateSystemdCgroupInfo(libcontainerCgroupConfig, cgroupConfig.Name)
+464         } else {
+465                 libcontainerCgroupConfig.Path = cgroupConfig.Name.ToCgroupfs()
+466         }
+467
+468         if utilfeature.DefaultFeatureGate.Enabled(kubefeatures.SupportPodPidsLimit) && cgroupConfig.ResourceParameters != nil && cgroupConfig.ResourceParameters.PidsLimit != nil {
+469                 libcontainerCgroupConfig.PidsLimit = *cgroupConfig.ResourceParameters.PidsLimit
+470         }
+471
+472         // get the manager with the specified cgroup configuration
+473         manager, err := m.adapter.newManager(libcontainerCgroupConfig, nil)
+474         if err != nil {
+475                 return err
+476         }
+477
+478         // Apply(-1) is a hack to create the cgroup directories for each resource
+479         // subsystem. The function [cgroups.Manager.apply()] applies cgroup
+480         // configuration to the process with the specified pid.
+481         // It creates cgroup files for each subsystems and writes the pid
+482         // in the tasks file. We use the function to create all the required
+483         // cgroup files but not attach any "real" pid to the cgroup.
+484         if err := manager.Apply(-1); err != nil {
+485                 return err
+486         }
+487
+488         // it may confuse why we call set after we do apply, but the issue is that runc
+489         // follows a similar pattern.  it's needed to ensure cpu quota is set properly.
+490         m.Update(cgroupConfig)
+491
+492         return nil
+493 }
+```
