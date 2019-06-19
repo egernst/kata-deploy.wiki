@@ -1,5 +1,5 @@
 
-If creating a pod, call to create cgroups are created [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/kubelet.go#L1613):
+If creating a pod, then the QoS cgroups need to be updated.  This is done [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/kubelet.go#L1613):
 ```go
 1613     if err := kl.containerManager.UpdateQOSCgroups()
 ```
