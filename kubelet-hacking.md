@@ -175,9 +175,9 @@ func (m *podContainerManagerImpl) EnsureExists(pod *v1.Pod) error {
 }
 ```
 
-Resource summation for the pod is handled by 
+Resource summation for the pod is handled by [`ResourceConfigForPod`](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/helpers_linux.go#L109)
 
-<details><summary> [`ResourceConfigForPod`](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/helpers_linux.go#L109) </summary>
+<details><summary> ResourceConfigForPod: </summary>
 <p>
 
 ```go
