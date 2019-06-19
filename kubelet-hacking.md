@@ -15,6 +15,8 @@ Because everything is an interface, qosContainerManagerImpl implements the qosCo
 
 This is where the cgroup fun happens in Kubelet.
 
+## CPU Handling
+
 CPU cgroups are handled created [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/qos_container_manager_linux.go#L285-L288):
 ```go
 169 func (m *qosContainerManagerImpl) setCPUCgroupConfig(configs map[v1.PodQOSClass]*CgroupConfig) error {
@@ -43,8 +45,9 @@ CPU cgroups are handled created [here](https://github.com/kubernetes/kubernetes/
 192         return nil
 193 }
 ```
+## Memory Handling
 
-Memory is quite a bit different, and is only handled pending the QoS feature gate, AFAICT, as seen [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/qos_container_manager_linux.go#L295-L324):
+Memory is quite a bit different, and is only handled pending the QoS feature gate (alpha as of 1.11, default is disabled), as seen [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/qos_container_manager_linux.go#L295-L324):
 ```go
 	if utilfeature.DefaultFeatureGate.Enabled(kubefeatures.QOSReserved) {
 		for resource, percentReserve := range m.qosReserved {
