@@ -145,6 +145,8 @@ func (m *qosContainerManagerImpl) setMemoryReserve(configs map[v1.PodQOSClass]*C
 
 After updating QoS, the pod specific cgroup is created, as seen [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/kubelet.go#L1616).
 
+Where the cgroup is created depends on the pod's QoS.  Guaranteed are placed in the kubernetes 'root', while burstable and best-effort are placed at root/burstable and root/best-effort, respectively.
+
 Implementation of the function is [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/pod_container_manager_linux.go#L76-L104)
 
 ```go
