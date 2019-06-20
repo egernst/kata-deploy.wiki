@@ -20,7 +20,7 @@ This is handled by containerManagerImpl, which implements the container manager 
 
 Because everything is an interface, qosContainerManagerImpl implements the qosContainerManager [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/qos_container_manager_linux.go#L270)
 
-This is where the cgroup fun happens in Kubelet.
+This is where the QoS cgroup fun happens in Kubelet.
 
 ### CPU Handling
 
