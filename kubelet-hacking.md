@@ -4,7 +4,7 @@ Kubelet manages pod cgroups seperately, depending on the QoS of the pod. cgroups
 
 ## QoS Cgroups
 
-If creating a pod, then the QoS cgroups need to be updated.  This is done [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/kubelet.go#L1613):
+If creating a pod, then the QoS cgroups may need to be updated.  This is done [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/kubelet.go#L1613):
 ```go
 1613     if err := kl.containerManager.UpdateQOSCgroups()
 ```
@@ -23,6 +23,8 @@ This is where the cgroup fun happens in Kubelet.
 ### CPU Handling
 
 CPU cgroups are handled created [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/qos_container_manager_linux.go#L285-L288):
+
+As seen below, the QoS cgroup for Burstable will be updated if CPU requests are specified for the pod(s). Since, by definition best-effort does not define requests/limits, default value of 2 is (always) applied: 
 ```go
 169 func (m *qosContainerManagerImpl) setCPUCgroupConfig(configs map[v1.PodQOSClass]*CgroupConfig) error {
 170         pods := m.activePods()
@@ -50,6 +52,8 @@ CPU cgroups are handled created [here](https://github.com/kubernetes/kubernetes/
 192         return nil
 193 }
 ```
+
+
 ### Memory Handling
 
 Memory is quite a bit different, and is only handled pending the QoS feature gate (alpha as of 1.11, default is disabled), as seen [here](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/qos_container_manager_linux.go#L295-L324):
