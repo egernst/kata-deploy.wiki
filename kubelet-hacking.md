@@ -1,6 +1,8 @@
 # Cgroup management with respect to pod creation
 
-Kubelet manages pod cgroups seperately, depending on the QoS of the pod. cgroups are managed for `best-effort`, `burstable` and `guaranteed` pods.  Pod management is carried out in Kubelet's [podSync function](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/kubelet.go#L1446-L1690). When a pod is created, the QoS cgroups are updated (if burstable) and then the new pod cgroup is placed under the appropriate QoS cgroup.
+Kubelet manages pod cgroups, though in a different way depending on the QoS of the pod. `guaranteed` cgroups are placed at the top of the `kubepods` hierarchy, while `best-effort`, `burstable` pods, while `guaranteed` are placed within separate best-effort and burstable cgroups under kubepods.
+
+Pod management is carried out in Kubelet's [podSync function](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/kubelet.go#L1446-L1690). When a pod is created, the QoS cgroups are updated (if burstable) and then the new pod cgroup is placed in the correct parent cgroup, depending on the QoS.
 
 ## QoS Cgroups
 
