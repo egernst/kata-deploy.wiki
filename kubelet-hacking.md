@@ -92,7 +92,7 @@ Memory is quite a bit different, and is only handled pending the QoS feature gat
 	}
 ```
 
-The actual cgroup handling is done on a per QOS [class basis](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/qos_container_manager_linux.go#L195-L241):
+The actual cgroup handling is done pending the QoS [class](https://github.com/kubernetes/kubernetes/blob/c47ab33e670cd5589b07418457e39b25cea6512f/pkg/kubelet/cm/qos_container_manager_linux.go#L195-L241):
 ```go
 // setMemoryReserve sums the memory limits of all pods in a QOS class,
 // calculates QOS class memory limits, and set those limits in the
